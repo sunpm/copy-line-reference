@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.3.0
 
-- feat(changelog): 根据提交和合并的 PR 自动生成更新日志
+- OpenIDEA users can now install the `.oiplugin` package from GitHub Releases. Use **Copy Line Reference** or **Copy for Claude Code** from the editor context menu, or press **Control + Command + C** on macOS or **Ctrl + Alt + Shift + P** on Windows and Linux.
+- In OpenIDEA, search Settings for **Copy Line Reference** to choose the formats and whether paths are absolute or relative to the project root.
+- IntelliJ IDEA and WebStorm users can continue to install the ZIP or update through JetBrains Marketplace.
 
 ## v0.2.0
 
