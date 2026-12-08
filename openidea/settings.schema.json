@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "formats": {
+      "type": "string",
+      "title": "Formats",
+      "enum": ["Line reference", "Claude Code", "Both"],
+      "default": "Line reference"
+    },
+    "path": {
+      "type": "string",
+      "title": "Path format",
+      "enum": ["Absolute", "Relative to project root", "Set per format"],
+      "default": "Absolute"
+    },
+    "linePath": {
+      "type": "string",
+      "title": "Line reference",
+      "enum": ["Absolute", "Relative to project root"],
+      "default": "Absolute",
+      "when": { "key": "path", "equals": "Set per format" }
+    },
+    "claudePath": {
+      "type": "string",
+      "title": "Claude Code",
+      "enum": ["Absolute", "Relative to project root"],
+      "default": "Relative to project root",
+      "when": { "key": "path", "equals": "Set per format" }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+id = "sunpm.copy-line-reference"
+name = "Copy Line Reference"
+version = "0.3.0"
+description = "Copy a file path and line numbers as a plain reference or a Claude Code mention."
+authors = ["Sunpm"]
+homepage = "https://github.com/sunpm/copy-line-reference"
+license = "MIT"
+categories = ["tools"]
+icon = "pluginIcon.svg"
+engines.openidea = "^1.21"
+wasm = "plugin.wasm"
+activation = ["on-command:*", "on-event:settings-changed"]
+
+[capabilities]
+required = ["editor.read", "project.read", "clipboard", "events"]
+
+[[contributes.commands]]
+id = "copy"
+title = "Copy Line Reference"
+when = "editorFocus"
+
+[[contributes.commands]]
+id = "claude"
+title = "Copy for Claude Code"
+when = "editorFocus && plugin.sunpm.copy-line-reference.claude"
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "copy"
+when = "!plugin.sunpm.copy-line-reference.claudeOnly"
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "claude"
+when = "plugin.sunpm.copy-line-reference.claude"
+
+[[contributes.keymaps]]
+command = "copy"
+key = "Ctrl+Alt+Shift+P"
+mac = "Ctrl+Meta+C"
+
+[contributes.settings]
+title = "Copy Line Reference"
+schema = "settings.schema.json"

@@ -12,6 +12,28 @@ permissions:
   contents: read
 
 jobs:
+  openidea:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check OpenIDEA package
+        run: |
+          rustup target add wasm32-wasip2
+          version=""
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          bash scripts/build-openidea.sh "$version"
+          curl -fsSL https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/openidea-plugin-linux-x86_64.gz -o tool.gz
+          echo "7704711a5a987826d83a5e98cd8799e801a37d0324142f4c2a8e05a2ae370d1e  tool.gz" | sha256sum -c -
+          gunzip tool.gz
+          chmod +x tool
+          ./tool check build/distributions/*.oiplugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openidea
+          path: build/distributions/*.oiplugin
+          if-no-files-found: error
+          overwrite: true
+
   build:
     if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
@@ -30,6 +52,7 @@ jobs:
           if-no-files-found: error
 
   release:
+    needs: openidea
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     permissions:
@@ -72,20 +95,26 @@ jobs:
           path: build/distributions/*.zip
           if-no-files-found: error
           overwrite: true
+      - uses: actions/download-artifact@v4
+        if: steps.notes.outputs.ready == 'true'
+        with:
+          name: openidea
+          path: build/distributions
       - name: Publish GitHub release
         id: publish
         if: steps.notes.outputs.ready == 'true'
         shell: bash
         run: |
           zip="build/distributions/copy-line-reference-${GITHUB_REF_NAME#v}.zip"
+          oi="build/distributions/sunpm.copy-line-reference-${GITHUB_REF_NAME#v}.oiplugin"
           notes="$RUNNER_TEMP/release.md"
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then
-            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+            gh release upload "$GITHUB_REF_NAME" "$zip" "$oi" --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file "$notes"
           else
             flags=()
             if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$GITHUB_REF_NAME" "$zip" --verify-tag --title "$GITHUB_REF_NAME" \
+            gh release create "$GITHUB_REF_NAME" "$zip" "$oi" --verify-tag --title "$GITHUB_REF_NAME" \
               --notes-file "$notes" "${flags[@]}"
           fi
           echo "published=true" >> "$GITHUB_OUTPUT"
